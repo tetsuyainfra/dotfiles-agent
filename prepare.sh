@@ -5,6 +5,7 @@ set -euo pipefail
 PACKAGES=(
   stow
   direnv
+  curl
 )
 
 # ディストリビューション固有のパッケージ（パッケージ名が異なる場合などに追記）
@@ -61,4 +62,17 @@ case "$OS_FAMILY" in
       $SUDO dnf install -y "${pkgs[@]}"
     fi
     ;;
+esac
+
+# mise を ~/.local/bin/mise にインストール
+MISE_BIN="$HOME/.local/bin/mise"
+if [ ! -x "$MISE_BIN" ]; then
+  mkdir -p "$HOME/.local/bin"
+  curl -fsSL https://mise.run | MISE_INSTALL_PATH="$MISE_BIN" sh
+fi
+
+# スクリプト内の後続処理向けに ~/.local/bin を PATH に追加
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
 esac
