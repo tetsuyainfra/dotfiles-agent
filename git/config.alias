@@ -1,0 +1,75 @@
+# Git aliases (~/.config/git/config.alias)
+
+[alias]
+	# --- ステータス / 差分 ---
+	s = status --short --branch
+	st = status
+	d = diff
+	ds = diff --staged
+	dw = diff --word-diff
+
+	# --- ステージング / コミット ---
+	a = add
+	aa = add --all
+	ap = add --patch
+	ci = commit
+	cm = commit -m
+	ca = commit --amend
+	can = commit --amend --no-edit
+	fixup = commit --fixup
+	wip = "!git add --all && git commit -m 'WIP'"
+
+	# --- ブランチ / チェックアウト ---
+	br = branch
+	bra = branch --all
+	brd = branch -d
+	brdf = branch -D
+	branches = branch --sort=-committerdate --format='%(HEAD) %(color:yellow)%(refname:short)%(color:reset) - %(contents:subject) %(color:green)(%(committerdate:relative)) [%(authorname)]%(color:reset)'
+	co = checkout
+	sw = switch
+	swc = switch -c
+
+	# --- 復元 / 取り消し ---
+	rs = restore
+	rss = restore --staged
+	unstage = reset HEAD --
+	uncommit = reset --soft HEAD~1
+	discard = restore --
+
+	# --- リモート同期 / マージ / リベース ---
+	f = fetch --prune
+	pl = pull
+	ps = push
+	psf = push --force-with-lease
+	mg = merge
+	rb = rebase
+	rbi = rebase -i
+	rbs = rebase -i --autosquash
+	rbc = rebase --continue
+	rba = rebase --abort
+	cp = cherry-pick
+
+	# --- Stash / Worktree ---
+	stl = stash list
+	stp = stash pop
+	sts = stash push --include-untracked
+	wt = worktree
+
+	# --- ログ / 履歴 ---
+	l = log --oneline -n 20
+	ll = log --stat
+	last = log -1 HEAD --stat
+	lg = log --graph --abbrev-commit --format='%C(red)%h%C(reset) -%C(auto)%d%C(reset) %s %C(green)(%cr) %C(bold blue)<%an>%C(reset)'
+	lga = log --graph --all --abbrev-commit --format='%C(red)%h%C(reset) -%C(auto)%d%C(reset) %s %C(green)(%cr) %C(bold blue)<%an>%C(reset)'
+	today = log --since=midnight --oneline --no-merges
+	contributors = shortlog -sn --no-merges
+
+	# --- ユーティリティ ---
+	aliases = config --get-regexp '^alias\\.'
+	root = rev-parse --show-toplevel
+	# リモートで削除済みのブランチ一覧を表示
+	gone = "!f() { git fetch --prune && LC_ALL=C git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | awk '$2 == \"[gone]\" {print $1}'; }; f"
+	# リモートで削除済みのマージ済みローカルブランチを削除
+	prune-branches = "!f() { git fetch --prune && LC_ALL=C git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | awk '$2 == \"[gone]\" {print $1}' | while IFS= read -r b; do git branch -d \"$b\"; done; }; f"
+	# git ignoreで.gitignoreのスケルトンが作成できる
+	ignore = "!gi() { curl -L -s https://www.gitignore.io/api/$@ ;}; gi"

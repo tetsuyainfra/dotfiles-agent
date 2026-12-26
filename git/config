@@ -3,4 +3,5 @@
 # ~/.config/git/config.local に記載できます（このリポジトリでは管理されません）
 
 [include]
+	path = config.alias
 	path = config.local
