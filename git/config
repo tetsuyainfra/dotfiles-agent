@@ -1,0 +1,6 @@
+# Git global configuration (~/.config/git/config)
+# マシン固有の設定（user.name, user.email など）は
+# ~/.config/git/config.local に記載できます（このリポジトリでは管理されません）
+
+[include]
+	path = config.local
