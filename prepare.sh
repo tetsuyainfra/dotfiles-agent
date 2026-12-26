@@ -4,6 +4,7 @@ set -euo pipefail
 # インストールするパッケージ（Debian/Ubuntu・Fedora 共通）
 PACKAGES=(
   stow
+  direnv
 )
 
 # ディストリビューション固有のパッケージ（パッケージ名が異なる場合などに追記）
