@@ -137,7 +137,19 @@ elif command -v mise >/dev/null 2>&1; then
 fi
 
 
-# for wslg
-export GALLIUM_DRIVER=d3d12
-export MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA
-export LIBGL_ALWAYS_SOFTWARE=false
+# WSL 環境専用設定
+if [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qiE 'microsoft|wsl' /proc/version 2>/dev/null; then
+  # WSLg
+  export GALLIUM_DRIVER=d3d12
+  export MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA
+  export LIBGL_ALWAYS_SOFTWARE=false
+
+  # fcitx4/5
+  export GTK_IM_MODULE=fcitx
+  export QT_IM_MODULE=fcitx
+  export XMODIFIERS=@im=fcitx
+  if command -v fcitx5 >/dev/null 2>&1 && ! pgrep -x fcitx5 >/dev/null 2>&1 && [ "$SHLVL" = 1 ]; then
+    # WSLg + Debian13ではwaylandは現状使えない@2016-12-27
+    (fcitx5 -d --disable=wayland > /dev/null 2>&1 &)
+  fi
+fi
