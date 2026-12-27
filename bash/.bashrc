@@ -152,4 +152,21 @@ if [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qiE 'microsoft|wsl' /proc/version 2>/d
     # WSLg + Debian13ではwaylandは現状使えない@2016-12-27
     (fcitx5 -d --disable=wayland > /dev/null 2>&1 &)
   fi
+
+  # gnome-keyring-daemon (secrets)
+  if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "/run/user/$(id -u)/bus" ]; then
+    export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+  fi
+  # プロセス名 15 文字制限により comm は gnome-keyring-d になる
+  if command -v gnome-keyring-daemon >/dev/null 2>&1 && ! pgrep -u "$(id -u)" -x gnome-keyring-d >/dev/null 2>&1; then
+    _gkr_env="$(gnome-keyring-daemon --start --components=secrets 2>/dev/null)"
+    if [ -n "$_gkr_env" ]; then
+      while IFS='=' read -r _k _v; do
+        case "$_k" in
+          GNOME_KEYRING_*|SSH_AUTH_SOCK) export "$_k=$_v" ;;
+        esac
+      done <<< "$_gkr_env"
+    fi
+    unset _gkr_env _k _v
+  fi
 fi
