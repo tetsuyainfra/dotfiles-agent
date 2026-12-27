@@ -169,4 +169,9 @@ if [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qiE 'microsoft|wsl' /proc/version 2>/d
     fi
     unset _gkr_env _k _v
   fi
+
+  # Windows ドライブがマウントされていない場合, WSL内でVSCodeを実行するとみなす
+  if ! grep -qE ' (drvfs |9p [^ ]*aname=drvfs)' /proc/mounts 2>/dev/null; then
+    export DONT_PROMPT_WSL_INSTALL=1
+  fi
 fi
