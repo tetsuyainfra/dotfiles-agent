@@ -5,3 +5,5 @@
 [include]
 	path = config.alias
 	path = config.local
+[init]
+	defaultBranch = main
