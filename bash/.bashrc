@@ -41,6 +41,19 @@ if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
     debian_chroot=$(cat /etc/debian_chroot)
 fi
 
+# Load Git's prompt helper when available.
+if command -v git >/dev/null 2>&1; then
+    _git_prompt_script="$(git --exec-path)/git-sh-prompt"
+    if [ -r "$_git_prompt_script" ]; then
+        . "$_git_prompt_script"
+    elif [ -r /etc/bash_completion.d/git-prompt ]; then
+        . /etc/bash_completion.d/git-prompt
+    elif [ -r /usr/share/git-core/contrib/completion/git-prompt.sh ]; then
+        . /usr/share/git-core/contrib/completion/git-prompt.sh
+    fi
+    unset _git_prompt_script
+fi
+
 # set a fancy prompt (non-color, unless we know we "want" color)
 case "$TERM" in
     xterm-color|*-256color) color_prompt=yes;;
@@ -64,7 +77,11 @@ fi
 
 if [ "$color_prompt" = yes ]; then
    #PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h(A-Deb)\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
-   PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@Anti-Deb\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+   PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@Anti-Deb\[\033[00m\]:\[\033[01;34m\]\w'
+   if declare -F __git_ps1 >/dev/null; then
+       PS1+='$( __git_ps1 " (%s)" )'
+   fi
+   PS1+='\[\033[00m\]\$ '
 else
    #S1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
    S1='${debian_chroot:+($debian_chroot)}\u@Anti-Deb:\w\$ '
