@@ -1,6 +1,30 @@
 #!/bin/bash
 set -euo pipefail
 
+if ! command -v git >/dev/null 2>&1; then
+  echo "git is required but was not found in PATH." >&2
+  exit 1
+fi
+
+echo "Checking Git configuration..."
+
+# Git のローカル設定を ~/.config/git/config.local に保存
+GIT_CONFIG_LOCAL="$HOME/.config/git/config.local"
+mkdir -p "$(dirname "$GIT_CONFIG_LOCAL")"
+touch "$GIT_CONFIG_LOCAL"
+
+if ! NAME=$(git config -f "$GIT_CONFIG_LOCAL" --get user.name); then
+  read -r -p "Git user.name: " NAME
+  git config -f "$GIT_CONFIG_LOCAL" user.name "$NAME"
+fi
+
+if ! EMAIL=$(git config -f "$GIT_CONFIG_LOCAL" --get user.email); then
+  read -r -p "Git user.email: " EMAIL
+  git config -f "$GIT_CONFIG_LOCAL" user.email "$EMAIL"
+fi
+
+echo "Preparing to install packages..."
+
 # インストールするパッケージ（Debian/Ubuntu・Fedora 共通）
 PACKAGES=(
   stow
@@ -43,7 +67,9 @@ pkgs=()
 if [ "${#PACKAGES[@]}" -gt 0 ]; then
   pkgs+=("${PACKAGES[@]}")
 fi
+echo "Detected OS family: $OS_FAMILY"
 
+echo "Installing packages..."
 case "$OS_FAMILY" in
   debian)
     if [ "${#APT_PACKAGES[@]}" -gt 0 ]; then
@@ -64,6 +90,7 @@ case "$OS_FAMILY" in
     ;;
 esac
 
+echo "Installing mise..."
 # mise を ~/.local/bin/mise にインストール
 MISE_BIN="$HOME/.local/bin/mise"
 if [ ! -x "$MISE_BIN" ]; then
